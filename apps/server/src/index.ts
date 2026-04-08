@@ -3,6 +3,8 @@ import * as Sentry from '@sentry/node'
 import express from 'express'
 import cors from 'cors'
 import { healthRouter } from './routes/health'
+import { diagnoseRouter } from './routes/diagnose'
+import { emailPlanRouter } from './routes/email-plan'
 
 // Initialize Sentry
 if (process.env.SENTRY_DSN) {
@@ -20,6 +22,8 @@ app.use(express.json())
 
 // Routes
 app.use('/health', healthRouter)
+app.use('/diagnose', diagnoseRouter)
+app.use('/email-plan', emailPlanRouter)
 
 // Sentry error handler (must be after routes)
 if (process.env.SENTRY_DSN) {
