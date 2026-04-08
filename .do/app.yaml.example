@@ -2,7 +2,7 @@
 # Copy to .do/app.yaml and update with your values
 # Docs: https://docs.digitalocean.com/products/app-platform/reference/app-spec/
 
-name: foundry
+name: launchkit
 region: nyc
 
 domains:
@@ -30,7 +30,7 @@ services:
       deploy_on_push: true
     source_dir: /
     environment_slug: node-js
-    build_command: pnpm build --filter=@foundry/web
+    build_command: pnpm build --filter=@launchkit/web
     run_command: cd apps/web && pnpm start
     http_port: 3000
     instance_size_slug: basic-xs
@@ -59,7 +59,7 @@ services:
       deploy_on_push: true
     source_dir: /
     environment_slug: node-js
-    build_command: pnpm build --filter=@foundry/server
+    build_command: pnpm build --filter=@launchkit/server
     run_command: cd apps/server && pnpm start
     http_port: 3001
     instance_size_slug: basic-xxs

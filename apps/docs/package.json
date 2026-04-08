@@ -1,5 +1,5 @@
 {
-  "name": "@foundry/docs",
+  "name": "@launchkit/docs",
   "private": true,
   "scripts": {
     "dev": "mintlify dev",

@@ -3,21 +3,23 @@
 @theme inline {
   --color-background: #ffffff;
   --color-foreground: #0a0a0a;
-  --color-muted: #f5f5f5;
+  --color-muted: #fafafa;
   --color-muted-foreground: #737373;
   --color-border: #e5e5e5;
   --color-input: #e5e5e5;
-  --color-ring: #0a0a0a;
+  --color-ring: #16a34a;
   --color-primary: #0a0a0a;
   --color-primary-foreground: #fafafa;
-  --color-secondary: #f5f5f5;
+  --color-secondary: #fafafa;
   --color-secondary-foreground: #0a0a0a;
-  --color-accent: #f5f5f5;
-  --color-accent-foreground: #0a0a0a;
+  --color-accent: #16a34a;
+  --color-accent-foreground: #ffffff;
+  --color-accent-light: #f0fdf4;
   --color-destructive: #ef4444;
   --color-destructive-foreground: #fafafa;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
   --radius: 0.5rem;
 }
 

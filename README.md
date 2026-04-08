@@ -1,4 +1,4 @@
-# Foundry
+# Launchkit
 
 The AI-native monorepo boilerplate. Clone, setup, build with Claude Code.
 
@@ -53,7 +53,7 @@ foundry/
 └── .github/         CI workflow
 ```
 
-## What Makes Foundry Different
+## What Makes Launchkit Different
 
 **CLAUDE.md is a first-class feature.** It gives Claude Code complete context about your project's architecture, conventions, and patterns. Ask Claude to add a page, API route, or database table — it knows exactly how.
 

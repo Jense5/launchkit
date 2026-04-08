@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: resolve(process.cwd(), '../..'),
   },
-  transpilePackages: ['@foundry/shared'],
+  transpilePackages: ['@launchkit/shared'],
   async rewrites() {
     return [
       {

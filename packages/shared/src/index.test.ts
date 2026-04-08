@@ -3,7 +3,7 @@ import { APP_NAME, DEFAULT_PORT } from './index'
 
 describe('shared exports', () => {
   it('exports APP_NAME', () => {
-    expect(APP_NAME).toBe('Foundry')
+    expect(APP_NAME).toBe('Launchkit')
   })
 
   it('exports DEFAULT_PORT', () => {

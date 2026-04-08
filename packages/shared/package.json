@@ -1,5 +1,5 @@
 {
-  "name": "@foundry/shared",
+  "name": "@launchkit/shared",
   "private": true,
   "exports": {
     ".": "./src/index.ts"

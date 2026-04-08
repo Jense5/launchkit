@@ -1,4 +1,4 @@
-# Foundry
+# Launchkit
 
 AI-native monorepo boilerplate by Devizer. pnpm + Turborepo + Next.js + Express + Supabase + shared TypeScript package.
 
@@ -22,20 +22,20 @@ pnpm secrets                 # Populate .env files from 1Password
 
 # Setup
 ./scripts/setup.sh           # First-time setup (install, supabase, types)
-./scripts/rename-project.sh <name>  # Rename @foundry → @yourproject
+./scripts/rename-project.sh <name>  # Rename @launchkit → @yourproject
 ```
 
 ## Architecture
 
 ```
-foundry/
+launchkit/
 ├── apps/
-│   ├── web/         @foundry/web     Next.js 15 + Tailwind v4 + Supabase SSR
-│   ├── server/      @foundry/server  Express 5 + tsx + Supabase service role
-│   ├── supabase/    @foundry/supabase Migrations, seed, email templates
-│   └── docs/        @foundry/docs    Mintlify documentation site
+│   ├── web/         @launchkit/web     Next.js 15 + Tailwind v4 + Supabase SSR
+│   ├── server/      @launchkit/server  Express 5 + tsx + Supabase service role
+│   ├── supabase/    @launchkit/supabase Migrations, seed, email templates
+│   └── docs/        @launchkit/docs    Mintlify documentation site
 ├── packages/
-│   └── shared/      @foundry/shared  Types, constants (no build step)
+│   └── shared/      @launchkit/shared  Types, constants (no build step)
 └── scripts/                          Setup, DB, rename utilities
 ```
 
@@ -132,13 +132,13 @@ app.use('/my-route', myRouter)
 
 1. Add to `packages/shared/src/types.ts`
 2. Export from `packages/shared/src/index.ts`
-3. Import in apps: `import { MyType } from '@foundry/shared'`
+3. Import in apps: `import { MyType } from '@launchkit/shared'`
 
 ## Conventions
 
 - **TypeScript**: Strict mode, `noUncheckedIndexedAccess` enabled
 - **Formatting**: Prettier — 150 char width, single quotes, no semicolons
-- **Imports**: Use `@/*` alias in web app (maps to `src/*`). Use `@foundry/shared` for shared code.
+- **Imports**: Use `@/*` alias in web app (maps to `src/*`). Use `@launchkit/shared` for shared code.
 - **Components**: Server components by default. Add `'use client'` only when needed (hooks, event handlers, browser APIs).
 - **Naming**: kebab-case files, PascalCase components, camelCase functions/variables
 - **CSS**: Tailwind v4 utility classes. Custom theme vars in `globals.css` via `@theme inline`. No `tailwind.config.ts` — Tailwind v4 is CSS-first.
@@ -222,7 +222,7 @@ pnpm secrets
 
 ### 1Password vault setup
 
-Create a vault called **Foundry** (or rename the `op://` references in the `.tpl` files) with these items:
+Create a vault called **Launchkit** (or rename the `op://` references in the `.tpl` files) with these items:
 
 | Item | Fields |
 |------|--------|
@@ -237,15 +237,15 @@ Create a vault called **Foundry** (or rename the `op://` references in the `.tpl
 op inject -i apps/web/.env.tpl -o apps/web/.env.local --force
 
 # Read a single secret
-op read "op://Foundry/Supabase/anon-key"
+op read "op://Launchkit/Supabase/anon-key"
 
-# List items in the Foundry vault
-op item list --vault Foundry
+# List items in the Launchkit vault
+op item list --vault Launchkit
 ```
 
 ### Adding new secrets
 
-1. Add the secret to 1Password (in the Foundry vault)
+1. Add the secret to 1Password (in the Launchkit vault)
 2. Add the `op://` reference to the relevant `.env.tpl` file
 3. Add a placeholder to the corresponding `.env.example` file (for non-1Password users)
 4. Run `pnpm secrets` to regenerate your local env files
@@ -256,8 +256,8 @@ op item list --vault Foundry
 
 Configure via `.do/app.yaml.example`:
 
-- **Web**: `pnpm build --filter=@foundry/web`, run `cd apps/web && pnpm start`, port 3000
-- **Server**: `pnpm build --filter=@foundry/server`, run `cd apps/server && pnpm start`, port 3001
+- **Web**: `pnpm build --filter=@launchkit/web`, run `cd apps/web && pnpm start`, port 3000
+- **Server**: `pnpm build --filter=@launchkit/server`, run `cd apps/server && pnpm start`, port 3001
 - **Routing**: `/` → web, `/backend` → server (prefix stripped by DO)
 - **Deploy**: Link GitHub repo, auto-deploy on push to main
 
@@ -337,7 +337,7 @@ This pattern lets the server act on behalf of authenticated users with RLS enfor
 ## Anti-patterns
 
 - **Don't** use `tailwind.config.ts` — Tailwind v4 is CSS-first, configure via `@theme inline` in `globals.css`
-- **Don't** import from `@foundry/shared/src/...` — use `@foundry/shared` (the package export)
+- **Don't** import from `@launchkit/shared/src/...` — use `@launchkit/shared` (the package export)
 - **Don't** use `getSession()` for auth checks — use `getUser()` which validates the JWT server-side
 - **Don't** create API routes for things Supabase handles (CRUD with RLS) — use Supabase client directly
 - **Don't** put secrets in `NEXT_PUBLIC_*` env vars — those are exposed to the browser

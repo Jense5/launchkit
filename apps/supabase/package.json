@@ -1,5 +1,5 @@
 {
-  "name": "@foundry/supabase",
+  "name": "@launchkit/supabase",
   "private": true,
   "scripts": {
     "start": "supabase start",
