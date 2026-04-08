@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.next/
+.turbo/
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.tpl
+*.log
+.DS_Store
+*.tsbuildinfo
+supabase/.temp/
