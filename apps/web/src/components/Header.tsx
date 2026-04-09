@@ -20,8 +20,11 @@ export async function Header() {
         LaunchKit
       </Link>
       <nav className="flex items-center gap-6">
-        <Link href="#proof" className="text-sm text-muted-foreground hover:text-foreground">
-          Examples
+        <Link href="#how" className="text-sm text-muted-foreground hover:text-foreground">
+          How it works
+        </Link>
+        <Link href="#about" className="text-sm text-muted-foreground hover:text-foreground">
+          About
         </Link>
         {user ? (
           <>
@@ -35,17 +38,12 @@ export async function Header() {
             </form>
           </>
         ) : (
-          <>
-            <Link href="/auth/login" className="text-sm text-muted-foreground hover:text-foreground">
-              Sign in
-            </Link>
-            <Link
-              href="/diagnose"
-              className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
-            >
-              Get started
-            </Link>
-          </>
+          <Link
+            href="#apply"
+            className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
+          >
+            Apply
+          </Link>
         )}
       </nav>
     </header>

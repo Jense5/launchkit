@@ -17,11 +17,20 @@ const instrumentSerif = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: {
-    default: 'LaunchKit — Get your first 100 users',
+    default: 'LaunchKit — I help builders get their first 100 users',
     template: '%s | LaunchKit',
   },
-  description:
-    'Paste your product URL. Get a 2-week distribution plan with specific channels, draft posts, and effort scores.',
+  description: 'Hands-on distribution help for indie founders. Taking on 3-5 free projects.',
+  openGraph: {
+    title: 'LaunchKit — I help builders get their first 100 users',
+    description: 'Hands-on distribution help for indie founders. Taking on 3-5 free projects.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'LaunchKit — I help builders get their first 100 users',
+    description: 'Hands-on distribution help for indie founders. Taking on 3-5 free projects.',
+  },
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
