@@ -2,6 +2,8 @@
 
 AI-native monorepo boilerplate by Devizer. pnpm + Turborepo + Next.js + Express + Supabase + shared TypeScript package.
 
+> **Internal operations** are managed in `../launchkit-ops`. That repo contains client data, playbooks, and operational context for the distribution studio. This repo is the client-facing site and product.
+
 ## Commands
 
 ```bash
