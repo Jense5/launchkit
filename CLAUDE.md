@@ -1,6 +1,6 @@
 # Launchkit
 
-AI-native monorepo boilerplate by Devizer. pnpm + Turborepo + Next.js + Express + Supabase + shared TypeScript package.
+Distribution studio monorepo by Devizer. pnpm + Turborepo + Next.js + Express + Firebase + shared TypeScript package.
 
 > **Internal operations** are managed in `../launchkit-ops`. That repo contains client data, playbooks, and operational context for the distribution studio. This repo is the client-facing site and product.
 
@@ -14,16 +14,11 @@ pnpm test         # Run all tests
 pnpm format       # Format all files with Prettier
 pnpm format:check # Check formatting
 
-# Database
-./scripts/generate-types.sh  # Regenerate TypeScript types from Supabase
-./scripts/db-reset.sh        # Reset database + seed + regenerate types
-./scripts/db-seed.sh         # Seed only
-
 # Secrets (1Password)
 pnpm secrets                 # Populate .env files from 1Password
 
 # Setup
-./scripts/setup.sh           # First-time setup (install, supabase, types)
+./scripts/setup.sh           # First-time setup (install deps)
 ./scripts/rename-project.sh <name>  # Rename @launchkit → @yourproject
 ```
 
@@ -32,13 +27,14 @@ pnpm secrets                 # Populate .env files from 1Password
 ```
 launchkit/
 ├── apps/
-│   ├── web/         @launchkit/web     Next.js 15 + Tailwind v4 + Supabase SSR
-│   ├── server/      @launchkit/server  Express 5 + tsx + Supabase service role
-│   ├── supabase/    @launchkit/supabase Migrations, seed, email templates
+│   ├── web/         @launchkit/web     Next.js 15 + Tailwind v4 + Firebase Auth
+│   ├── server/      @launchkit/server  Express 5 + tsx (health endpoint)
 │   └── docs/        @launchkit/docs    Mintlify documentation site
 ├── packages/
-│   └── shared/      @launchkit/shared  Types, constants (no build step)
-└── scripts/                          Setup, DB, rename utilities
+│   └── shared/      @launchkit/shared  Constants (no build step)
+├── firestore.rules                     Firestore security rules
+├── firebase.json                       Firebase config
+└── scripts/                            Setup, rename utilities
 ```
 
 ### Data Flow
@@ -52,13 +48,14 @@ launchkit/
 │  └────────┬────────┘  └────────┬─────────┘  │
 └───────────┼────────────────────┼────────────┘
             │                    │
-       ┌────▼────────────────────▼────┐
-       │       Supabase (Cloud)       │
-       │  Auth (magic link) + PG+RLS  │
-       └──────────────────────────────┘
+       ┌────▼────────────────────┘
+       │    Firebase (Cloud)
+       │    Auth (Google) + Firestore
+       └─────────────────────────
+       (web only — Express has no Firebase dep yet)
 ```
 
-Both web and server connect directly to Supabase. No inter-service communication.
+Web connects to Firebase for auth and Firestore. Express server is a shell with /health only (add Firebase when needed).
 
 ## Patterns
 
@@ -76,13 +73,12 @@ For protected pages, add auth check:
 
 ```tsx
 import { redirect } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/firebase/session'
 
 export default async function ProtectedPage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) redirect('/')
-  return <main>...</main>
+  return <main>Welcome, {user.email}</main>
 }
 ```
 
@@ -92,11 +88,11 @@ Create `apps/web/src/app/api/<route>/route.ts`:
 
 ```tsx
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { adminDb } from '@/lib/firebase/admin'
 
 export async function GET() {
-  const supabase = await createClient()
-  const { data } = await supabase.from('table').select()
+  const snapshot = await adminDb.collection('my-collection').get()
+  const data = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
   return NextResponse.json(data)
 }
 ```
@@ -122,13 +118,11 @@ import { myRouter } from './routes/my-route'
 app.use('/my-route', myRouter)
 ```
 
-### Add a database migration
+### Add a Firestore collection
 
-1. Create SQL file: `apps/supabase/migrations/NNN_description.sql`
-2. Write migration SQL (CREATE TABLE, ALTER, etc.)
-3. Always add RLS policies for new tables
-4. Run: `cd apps/supabase && supabase migration up`
-5. Regenerate types: `./scripts/generate-types.sh`
+1. Update `firestore.rules` with security rules for the new collection
+2. Deploy rules: `firebase deploy --only firestore:rules`
+3. Add types to `packages/shared/src/types.ts` if shared across apps
 
 ### Add a shared type
 
@@ -139,51 +133,63 @@ app.use('/my-route', myRouter)
 ## Conventions
 
 - **TypeScript**: Strict mode, `noUncheckedIndexedAccess` enabled
-- **Formatting**: Prettier — 150 char width, single quotes, no semicolons
+- **Formatting**: Prettier -- 150 char width, single quotes, no semicolons
 - **Imports**: Use `@/*` alias in web app (maps to `src/*`). Use `@launchkit/shared` for shared code.
 - **Components**: Server components by default. Add `'use client'` only when needed (hooks, event handlers, browser APIs).
 - **Naming**: kebab-case files, PascalCase components, camelCase functions/variables
-- **CSS**: Tailwind v4 utility classes. Custom theme vars in `globals.css` via `@theme inline`. No `tailwind.config.ts` — Tailwind v4 is CSS-first.
+- **CSS**: Tailwind v4 utility classes. Custom theme vars in `globals.css` via `@theme inline`. No `tailwind.config.ts` -- Tailwind v4 is CSS-first.
 - **Error handling**: Use Sentry for error tracking. Error boundaries in `error.tsx` and `global-error.tsx`. Express has global error middleware.
 - **Testing**: Vitest for all packages. `jsdom` environment for web tests. Tests live next to source files (`*.test.ts` / `*.test.tsx`).
 
-## Supabase
+## Firebase
 
 ### Auth flow
 
 ```
-User clicks "Sign In" → Supabase sends magic link email
-  → User clicks link → /auth/callback?code=XXX
-  → route.ts exchanges code for session (sets cookie)
-  → redirect to /dashboard
+User clicks "Sign In" -> Google Sign-In popup (@jbcapital.be only)
+  -> Firebase JS SDK returns ID token
+  -> Client POST to /api/auth/session with ID token
+  -> API route: Firebase Admin creates session cookie (14 days)
+  -> Sets httpOnly __session cookie
+  -> Redirect to /dashboard
 
-Every request → middleware.ts refreshes session cookie
-  → If expired, user is unauthenticated (no forced redirect on all pages)
+Middleware -> checks __session cookie presence on /dashboard/*
+  -> If missing, redirect to /
+Server components -> verifySessionCookie() via Firebase Admin
+  -> Enforce @jbcapital.be domain server-side
+
+Sign out -> POST /api/auth/signout -> delete __session cookie
 ```
 
 ### Client usage
 
-- **Browser**: `import { createClient } from '@/lib/supabase/client'` — uses `createBrowserClient` from `@supabase/ssr`
-- **Server components / route handlers**: `import { createClient } from '@/lib/supabase/server'` — uses `createServerClient` with cookie handling
-- **Express server**: `import { supabase } from './lib/supabase'` — uses service role key (bypasses RLS)
+- **Browser (client components)**: `import { auth, googleProvider } from '@/lib/firebase/client'` -- Firebase JS SDK for Google Sign-In
+- **Server components / route handlers**: `import { getSessionUser } from '@/lib/firebase/session'` -- verifies session cookie, returns decoded user or null
+- **Firestore (server-side only)**: `import { adminDb } from '@/lib/firebase/admin'` -- Firebase Admin SDK, full access
 
-### Adding tables
+### Domain restriction
 
-1. Create migration in `apps/supabase/migrations/`
-2. Always enable RLS: `ALTER TABLE public.my_table ENABLE ROW LEVEL SECURITY;`
-3. Add policies for SELECT, INSERT, UPDATE, DELETE as needed
-4. Run migration: `cd apps/supabase && supabase migration up`
-5. Regenerate types: `./scripts/generate-types.sh`
+Authentication is restricted to `@jbcapital.be` Google accounts:
+- Google OAuth `hd` parameter filters the account picker (UX hint, not security)
+- Client-side email check after sign-in (immediate feedback)
+- `getSessionUser()` enforces domain server-side (security boundary)
+- Firestore rules restrict data access to `@jbcapital.be` emails
 
-### RLS pattern
+### Firestore security rules
 
-```sql
--- Users can only access their own data
-CREATE POLICY "Users can view own data" ON public.my_table
-  FOR SELECT USING (auth.uid() = user_id);
+Rules are defined in `firestore.rules` at the repo root. Deploy with:
 
-CREATE POLICY "Users can insert own data" ON public.my_table
-  FOR INSERT WITH CHECK (auth.uid() = user_id);
+```bash
+firebase deploy --only firestore:rules
+```
+
+Pattern for new collections:
+
+```
+match /my-collection/{docId} {
+  allow read, write: if request.auth != null
+    && request.auth.token.email.matches('.*@jbcapital\\.be$');
+}
 ```
 
 ## Secrets Management (1Password)
@@ -194,12 +200,12 @@ Secrets are managed via [1Password CLI](https://developer.1password.com/docs/cli
 
 ```
 .env.tpl  (committed, contains op:// references)
-    ↓  op inject
+    |  op inject
 .env.local / .env  (git-ignored, contains real secrets)
 ```
 
-- `.env.tpl` files are checked into git — they contain no secrets, only `op://Vault/Item/Field` references
-- `.env` / `.env.local` files are git-ignored — they contain the resolved secret values
+- `.env.tpl` files are checked into git -- they contain no secrets, only `op://Vault/Item/Field` references
+- `.env` / `.env.local` files are git-ignored -- they contain the resolved secret values
 - The `pnpm secrets` command runs `op inject` on each `.tpl` file to produce the corresponding env file
 
 ### Quick start
@@ -228,22 +234,9 @@ Create a vault called **Launchkit** (or rename the `op://` references in the `.t
 
 | Item | Fields |
 |------|--------|
-| **Supabase** | `url`, `anon-key`, `service-role-key` |
+| **Firebase** | `api-key`, `auth-domain`, `project-id`, `service-account-key` (base64-encoded JSON) |
 | **PostHog** | `public-key`, `personal-api-key`, `project-id` |
 | **Sentry** | `web-dsn`, `server-dsn` |
-
-### Manual op commands (for reference)
-
-```bash
-# Inject a single template
-op inject -i apps/web/.env.tpl -o apps/web/.env.local --force
-
-# Read a single secret
-op read "op://Launchkit/Supabase/anon-key"
-
-# List items in the Launchkit vault
-op item list --vault Launchkit
-```
 
 ### Adding new secrets
 
@@ -260,14 +253,14 @@ Configure via `.do/app.yaml.example`:
 
 - **Web**: `pnpm build --filter=@launchkit/web`, run `cd apps/web && pnpm start`, port 3000
 - **Server**: `pnpm build --filter=@launchkit/server`, run `cd apps/server && pnpm start`, port 3001
-- **Routing**: `/` → web, `/backend` → server (prefix stripped by DO)
+- **Routing**: `/` -> web, `/backend` -> server (prefix stripped by DO)
 - **Deploy**: Link GitHub repo, auto-deploy on push to main
 
 ### Environment variables
 
 Set in DO App Platform dashboard or `.do/app.yaml`:
-- Web needs: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`
-- Server needs: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `PORT`, `ALLOWED_ORIGINS`
+- Web needs: `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `FIREBASE_SERVICE_ACCOUNT_KEY`, `NEXT_PUBLIC_SITE_URL`
+- Server needs: `PORT`, `ALLOWED_ORIGINS`
 - Optional: `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_DSN`
 
 ## Observability
@@ -281,13 +274,13 @@ Set in DO App Platform dashboard or `.do/app.yaml`:
 
 ### Sentry (error tracking)
 
-- **Web**: `@sentry/nextjs` — client, server, and edge configs
-  - `sentry.client.config.ts` — browser error tracking
-  - `sentry.server.config.ts` — server-side error tracking
-  - `sentry.edge.config.ts` — edge runtime tracking
-  - `instrumentation.ts` — hooks into Next.js server instrumentation
-  - `error.tsx` + `global-error.tsx` — error boundaries that report to Sentry
-- **Server**: `@sentry/node` — Express error handler via `Sentry.setupExpressErrorHandler(app)`
+- **Web**: `@sentry/nextjs` -- client, server, and edge configs
+  - `sentry.client.config.ts` -- browser error tracking
+  - `sentry.server.config.ts` -- server-side error tracking
+  - `sentry.edge.config.ts` -- edge runtime tracking
+  - `instrumentation.ts` -- hooks into Next.js server instrumentation
+  - `error.tsx` + `global-error.tsx` -- error boundaries that report to Sentry
+- **Server**: `@sentry/node` -- Express error handler via `Sentry.setupExpressErrorHandler(app)`
 - Set `NEXT_PUBLIC_SENTRY_DSN` (web) and `SENTRY_DSN` (server) to enable
 
 ## Common tasks
@@ -298,17 +291,16 @@ git clone <repo> && cd <repo>
 ./scripts/setup.sh
 cp apps/web/.env.example apps/web/.env.local
 cp apps/server/.env.example apps/server/.env
-# Fill in env values
+# Fill in Firebase values (or use pnpm secrets with 1Password)
 pnpm dev
 ```
 
 ### Add a new feature (full stack)
-1. Migration: `apps/supabase/migrations/002_my_feature.sql`
-2. Run migration + generate types: `./scripts/db-reset.sh`
-3. Shared types: update `packages/shared/src/types.ts` if needed
-4. Server route: `apps/server/src/routes/my-feature.ts`
-5. Web page: `apps/web/src/app/my-feature/page.tsx`
-6. Test: add `*.test.ts` files next to implementation
+1. Firestore collection: update `firestore.rules`, deploy rules
+2. Shared types: update `packages/shared/src/types.ts` if needed
+3. Server route: `apps/server/src/routes/my-feature.ts` (if Express needed)
+4. Web page: `apps/web/src/app/my-feature/page.tsx`
+5. Test: add `*.test.ts` files next to implementation
 
 ### Customize the project
 ```bash
@@ -317,32 +309,13 @@ pnpm install
 # Update README.md, CLAUDE.md with your project details
 ```
 
-## Future: JWT Auth for Express
-
-Currently the Express server uses a Supabase service role key (bypasses RLS). For user-scoped requests from the web app to the server:
-
-```typescript
-// Web app: pass the user's JWT to the server
-const { data: { session } } = await supabase.auth.getSession()
-const res = await fetch('/backend/my-route', {
-  headers: { Authorization: `Bearer ${session?.access_token}` }
-})
-
-// Server: verify the JWT
-import { createClient } from '@supabase/supabase-js'
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-const { data: { user }, error } = await supabase.auth.getUser(req.headers.authorization?.replace('Bearer ', ''))
-```
-
-This pattern lets the server act on behalf of authenticated users with RLS enforced.
-
 ## Anti-patterns
 
-- **Don't** use `tailwind.config.ts` — Tailwind v4 is CSS-first, configure via `@theme inline` in `globals.css`
-- **Don't** import from `@launchkit/shared/src/...` — use `@launchkit/shared` (the package export)
-- **Don't** use `getSession()` for auth checks — use `getUser()` which validates the JWT server-side
-- **Don't** create API routes for things Supabase handles (CRUD with RLS) — use Supabase client directly
-- **Don't** put secrets in `NEXT_PUBLIC_*` env vars — those are exposed to the browser
-- **Don't** skip RLS on new tables — every table must have `ENABLE ROW LEVEL SECURITY`
-- **Don't** use `postcss.config.js` — use `postcss.config.mjs` (ESM)
-- **Don't** bundle the Express server — use `tsx` directly in production
+- **Don't** use `tailwind.config.ts` -- Tailwind v4 is CSS-first, configure via `@theme inline` in `globals.css`
+- **Don't** import from `@launchkit/shared/src/...` -- use `@launchkit/shared` (the package export)
+- **Don't** expose `FIREBASE_SERVICE_ACCOUNT_KEY` in `NEXT_PUBLIC_*` env vars -- it is a private key
+- **Don't** log `FIREBASE_SERVICE_ACCOUNT_KEY` or include it in error responses -- it grants full admin access
+- **Don't** skip the server-side domain check in `getSessionUser()` -- the Google `hd` parameter is a UX hint, not a security boundary
+- **Don't** put secrets in `NEXT_PUBLIC_*` env vars -- those are exposed to the browser
+- **Don't** use `postcss.config.js` -- use `postcss.config.mjs` (ESM)
+- **Don't** bundle the Express server -- use `tsx` directly in production

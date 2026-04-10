@@ -36,12 +36,18 @@ services:
     instance_size_slug: basic-xs
     instance_count: 1
     envs:
-      - key: NEXT_PUBLIC_SUPABASE_URL
+      - key: NEXT_PUBLIC_FIREBASE_API_KEY
         scope: RUN_AND_BUILD_TIME
-        value: your-supabase-url
-      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        value: your-firebase-api-key
+      - key: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
         scope: RUN_AND_BUILD_TIME
-        value: your-anon-key
+        value: your-project.firebaseapp.com
+      - key: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+        scope: RUN_AND_BUILD_TIME
+        value: your-project-id
+      - key: FIREBASE_SERVICE_ACCOUNT_KEY
+        scope: RUN_AND_BUILD_TIME
+        type: SECRET
       - key: NEXT_PUBLIC_SITE_URL
         scope: RUN_AND_BUILD_TIME
         value: ${APP_URL}
@@ -65,12 +71,6 @@ services:
     instance_size_slug: basic-xxs
     instance_count: 1
     envs:
-      - key: SUPABASE_URL
-        scope: RUN_AND_BUILD_TIME
-        value: your-supabase-url
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        scope: RUN_AND_BUILD_TIME
-        type: SECRET
       - key: PORT
         scope: RUN_AND_BUILD_TIME
         value: "3001"

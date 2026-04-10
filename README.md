@@ -42,9 +42,8 @@ Open [http://localhost:3000](http://localhost:3000).
 ```
 foundry/
 ├── apps/
-│   ├── web/         Next.js — frontend + SSR auth
+│   ├── web/         Next.js — frontend + Firebase Auth
 │   ├── server/      Express — API server
-│   ├── supabase/    Migrations + config + email templates
 │   └── docs/        Mintlify documentation
 ├── packages/
 │   └── shared/      Types + constants (no build step)

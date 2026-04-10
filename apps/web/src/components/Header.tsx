@@ -1,18 +1,9 @@
 import Link from 'next/link'
-import { isSupabaseConfigured, createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/firebase/session'
+import { SignInButton } from './sign-in-button'
 
 export async function Header() {
-  let user = null
-
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = await createClient()
-      const { data } = await supabase.auth.getUser()
-      user = data.user
-    } catch {
-      // Supabase unavailable — render unauthenticated header
-    }
-  }
+  const user = await getSessionUser()
 
   return (
     <header className="flex h-16 items-center justify-between border-b border-border px-6">
@@ -29,21 +20,16 @@ export async function Header() {
         {user ? (
           <>
             <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground">
-              My Plans
+              Dashboard
             </Link>
-            <form action="/auth/signout" method="post">
+            <form action="/api/auth/signout" method="post">
               <button type="submit" className="text-sm text-muted-foreground hover:text-foreground">
                 Sign Out
               </button>
             </form>
           </>
         ) : (
-          <Link
-            href="#apply"
-            className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-foreground/90"
-          >
-            Apply
-          </Link>
+          <SignInButton />
         )}
       </nav>
     </header>

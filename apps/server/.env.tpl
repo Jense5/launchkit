@@ -1,6 +1,5 @@
-# Supabase
-SUPABASE_URL={{ op://Foundry/Supabase/url }}
-SUPABASE_SERVICE_ROLE_KEY={{ op://Foundry/Supabase/service-role-key }}
+# Firebase (add when Express needs Firebase)
+# FIREBASE_SERVICE_ACCOUNT_KEY={{ op://Launchkit/Firebase/service-account-key }}
 
 # Sentry (optional in dev)
 SENTRY_DSN={{ op://Foundry/Sentry/server-dsn }}
