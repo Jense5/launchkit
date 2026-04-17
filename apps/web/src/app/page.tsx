@@ -11,15 +11,27 @@ export default function Home() {
         </div>
 
         <h1 className="font-serif text-[56px] leading-[1.08] tracking-tight">
-          I help builders get
+          You built it. Let&apos;s get
           <br />
-          their first <em className="text-accent">100 users</em>
+          it to <em className="text-accent">100 users</em>
         </h1>
 
         <p className="mx-auto mt-5 max-w-[480px] text-lg leading-relaxed text-muted-foreground">
-          You built something good. Now it needs people. I&apos;ll personally plan and execute your distribution strategy
-          so you can keep building.
+          You built something people need. I&apos;ll handle getting it in front of them — so you can keep shipping.
         </p>
+
+        <div className="mt-8 flex flex-col items-center gap-3">
+          <a
+            href="#apply"
+            className="inline-flex items-center gap-2 rounded-md bg-foreground px-8 py-3.5 text-base font-medium text-background transition-colors hover:bg-foreground/90"
+          >
+            Apply for a free spot
+            <ArrowRight className="h-4 w-4" />
+          </a>
+          <a href="#how" className="text-sm text-muted-foreground hover:text-foreground">
+            See how it works
+          </a>
+        </div>
       </section>
 
       {/* Problem */}
@@ -30,8 +42,9 @@ export default function Home() {
           </p>
           <h2 className="text-center font-serif text-[40px] tracking-tight">Great products die in silence</h2>
           <p className="mx-auto mt-4 max-w-[560px] text-center text-base leading-relaxed text-muted-foreground">
-            You posted once on Reddit. Wrote a blog post. Got crickets. Lost motivation. Sound familiar? Most builders
-            aren&apos;t bad at marketing. They just don&apos;t have someone in their corner helping them execute.
+            You posted on Reddit. Wrote a blog post. Tweeted into the void. Maybe tried Product Hunt and got buried on
+            page 3. You&apos;re not bad at marketing — you just don&apos;t have someone in your corner helping you
+            execute, week after week.
           </p>
         </div>
       </section>
@@ -44,21 +57,21 @@ export default function Home() {
             {[
               {
                 num: '1',
-                title: 'Apply',
+                title: 'Tell me about your product',
                 description:
-                  'Tell me about your product and what you\u2019ve tried so far. I\u2019ll review every application personally.',
+                  'Share your product link and what you\u2019ve tried. I read every application and respond within 48 hours.',
               },
               {
                 num: '2',
-                title: 'Plan together',
+                title: 'Get a distribution plan',
                 description:
-                  'We\u2019ll audit your product, identify the best channels, and build a 2-week distribution plan.',
+                  'I\u2019ll audit your positioning, find where your users hang out, and build a 2-week action plan.',
               },
               {
                 num: '3',
-                title: 'I execute with you',
+                title: 'Launch together',
                 description:
-                  'I help you post, refine messaging, and adapt as results come in. You focus on building.',
+                  'I\u2019ll draft posts, refine your messaging, and adapt the plan as results come in. You focus on building.',
               },
             ].map((step) => (
               <div key={step.num} className="text-center">
@@ -82,13 +95,12 @@ export default function Home() {
           <div>
             <h2 className="font-serif text-[28px] tracking-tight">Hey, I&apos;m Jensen</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-              I&apos;m building LaunchKit, an AI tool that creates distribution plans for founders. But I realized the
-              plan isn&apos;t the hard part. Execution is.
+              I run Oaklaunch, a one-man distribution studio. I realized most indie founders don&apos;t need another
+              strategy deck — they need someone to actually do the distribution work with them.
             </p>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-              So I&apos;m doing something different: personally helping 3–5 builders execute their distribution strategy
-              for free. I get to learn what actually works. You get hands-on help getting your product in front of
-              people.
+              So I&apos;m personally helping a small number of builders get their first users. I do the research, write
+              the posts, warm the communities, and adapt the plan as results come in. You focus on building.
             </p>
             <p className="mt-3 text-[13px] text-accent">
               No catch. I&apos;m building my playbook and case studies. Your success is my proof.
@@ -101,22 +113,25 @@ export default function Home() {
       <section id="apply" className="border-t border-border bg-muted px-6 py-20 text-center">
         <h2 className="font-serif text-[40px] tracking-tight">Apply for a free spot</h2>
         <p className="mx-auto mt-4 max-w-[480px] text-base text-muted-foreground">
-          Tell me about your product and what you&apos;ve tried so far. I review every application personally.
+          Tell me about your product and what you&apos;ve tried so far. I review every application personally and
+          respond within 48 hours.
         </p>
         <a
-          href="mailto:jensen@launchkit.dev?subject=Distribution%20Help%20Application&body=Hey%20Jensen%2C%0A%0AI%E2%80%99d%20like%20to%20apply%20for%20a%20free%20distribution%20spot.%0A%0AProduct%20URL%3A%20%0A%0AWhat%20I%E2%80%99ve%20tried%20so%20far%3A%20%0A%0AQuick%20description%3A%20"
+          href="mailto:jensen@oaklaunch.com?subject=Distribution%20Help%20Application&body=Hey%20Jensen%2C%0A%0AI%E2%80%99d%20like%20to%20apply%20for%20a%20free%20distribution%20spot.%0A%0AProduct%20URL%3A%20%0A%0AWhat%20I%E2%80%99ve%20tried%20so%20far%3A%20%0A%0AQuick%20description%3A%20"
           className="mt-8 inline-flex items-center gap-2 rounded-md bg-foreground px-8 py-3.5 text-base font-medium text-background transition-colors hover:bg-foreground/90"
         >
-          Apply now
+          Tell me what you&apos;re building
           <ArrowRight className="h-4 w-4" />
         </a>
+        <p className="mt-3 text-[13px] text-muted-foreground">Free — no strings attached</p>
       </section>
 
       {/* Waitlist */}
       <section className="border-t border-border px-6 py-20 text-center">
-        <h2 className="font-serif text-[28px] tracking-tight">Not ready to apply?</h2>
+        <h2 className="font-serif text-[28px] tracking-tight">Not ready yet? Get the playbook.</h2>
         <p className="mt-3 mb-6 text-[15px] text-muted-foreground">
-          Get distribution tips and hear about future spots.
+          I&apos;ll send you what&apos;s working for the founders I&apos;m helping — real tactics, real results, no
+          fluff.
         </p>
         <WaitlistForm />
       </section>

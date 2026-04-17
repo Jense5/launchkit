@@ -8,7 +8,7 @@ export async function Header() {
   return (
     <header className="flex h-16 items-center justify-between border-b border-border px-6">
       <Link href="/" className="text-lg font-bold tracking-tight">
-        LaunchKit
+        Oaklaunch
       </Link>
       <nav className="flex items-center gap-6">
         <Link href="#how" className="text-sm text-muted-foreground hover:text-foreground">

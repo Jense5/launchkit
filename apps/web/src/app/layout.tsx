@@ -17,19 +17,19 @@ const instrumentSerif = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: {
-    default: 'LaunchKit — I help builders get their first 100 users',
-    template: '%s | LaunchKit',
+    default: 'Oaklaunch — You built it. Let\u2019s get it to 100 users.',
+    template: '%s | Oaklaunch',
   },
-  description: 'Hands-on distribution help for indie founders. Taking on 3-5 free projects.',
+  description: 'I personally help indie founders get their first 100 users. Free distribution strategy and execution for a small number of pilot projects.',
   openGraph: {
-    title: 'LaunchKit — I help builders get their first 100 users',
-    description: 'Hands-on distribution help for indie founders. Taking on 3-5 free projects.',
+    title: 'Oaklaunch — You built it. Let\u2019s get it to 100 users.',
+    description: 'I personally help indie founders get their first 100 users. Free distribution strategy and execution for a small number of pilot projects.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LaunchKit — I help builders get their first 100 users',
-    description: 'Hands-on distribution help for indie founders. Taking on 3-5 free projects.',
+    title: 'Oaklaunch — You built it. Let\u2019s get it to 100 users.',
+    description: 'I personally help indie founders get their first 100 users. Free distribution strategy and execution for a small number of pilot projects.',
   },
 }
 
